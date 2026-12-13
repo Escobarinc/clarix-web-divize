@@ -609,4 +609,4 @@ export function heroTiles(canvas) {
   if (location.search.includes('dbg')) canvas._dbg = { R, frame, setDpr, get dpr() { return DPR; } };   // measuring hook, only with ?dbg
   new IntersectionObserver(([e]) => { R.setAnimationLoop(e.isIntersecting && !still ? frame : null); if (still) frame(); }).observe(canvas);
 }
-document.querySelectorAll('canvas[data-hero-tiles]').forEach(heroTiles);
+document.querySelectorAll('canvas[data-hero-tiles]').forEach(c => { try { heroTiles(c); } catch (e) { console.warn('Hero: 3D nejde spustit', e); c.parentElement.dataset.pohled = 'sikmo'; } });   // bez WebGL: text s tlačítky

@@ -727,8 +727,8 @@ ul{list-style:none}
 .hero__view{top:62px}
 /* pohled Panely: panely mají vlastní nadpis a tlačítko – text karty se schová (zůstává pro čtečky) */
 .hero__card :is(.hero__top,.hero__body,.hero__snd){transition:opacity .5s}
-.hero__card:is([data-pohled="panely"],[data-pohled="vzlet"]) :is(.hero__top,.hero__body,.hero__snd){opacity:0!important;pointer-events:none!important}
-.hero__card:is([data-pohled="panely"],[data-pohled="vzlet"])::after{display:none}
+.js .hero__card:is([data-pohled="panely"],[data-pohled="vzlet"]) :is(.hero__top,.hero__body,.hero__snd){opacity:0!important;pointer-events:none!important}
+.js .hero__card:is([data-pohled="panely"],[data-pohled="vzlet"])::after{display:none}
 .hero__view i{display:none}
 @media (max-width:767px){.hero__view{top:52px}}
 
