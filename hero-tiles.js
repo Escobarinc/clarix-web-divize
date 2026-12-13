@@ -530,7 +530,7 @@ export function heroTiles(canvas) {
   const panFail = () => { view.mode = 'sikmo'; canvas.parentElement.dataset.pohled = 'sikmo'; if (still) frame(); };   // karty se nenačetly: dlaždice s textem a tlačítky
   const panelyFrame = () => {
     const want = Math.min(devicePixelRatio, 2); if (DPR < want - .01) setDpr(want);     // panely: plné rozlišení (ostré texty), bez snižování kvality
-    if (!pan) { if (!panLoad) panLoad = import('./hero-panely.js?v=15').then(m => { pan = m.createPanely(R, { card: canvas.parentElement, still, top: TUNE ? 118 : 0, onReady: () => { if (still) panelyFrame(); }, onError: panFail }); }).catch(panFail); R.setRenderTarget(null); R.setClearColor('#03040a', 1); R.clear(); return; }
+    if (!pan) { if (!panLoad) panLoad = import('./hero-panely.js?v=16').then(m => { pan = m.createPanely(R, { card: canvas.parentElement, still, top: TUNE ? 118 : 0, onReady: () => { if (still) panelyFrame(); }, onError: panFail }); }).catch(panFail); R.setRenderTarget(null); R.setClearColor('#03040a', 1); R.clear(); return; }
     if (!panPrev) pan.intro();                                                             // znovu nálet při každém přepnutí na Panely
     const now = performance.now(), dt = panPrev ? Math.min(.05, (now - panPrev) / 1000) : .016; panPrev = now;
     pan.frame(canvas.clientWidth, canvas.clientHeight, dt, activeT ? ndc.x : 0, activeT ? ndc.y : 0, activeT);
