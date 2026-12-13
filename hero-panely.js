@@ -16,12 +16,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const LINKS = { CLARIX_HERO: '#kontakt', CLARIX_SYSTEMS: 'systems.html', CLARIX_GROWTH: 'growth.html', CLARIX_DIGITAL: 'digital.html', CLARIX_PRODUCTS: 'products.html' };
 const ORDER = ['CLARIX_HERO', 'CLARIX_SYSTEMS', 'CLARIX_GROWTH', 'CLARIX_DIGITAL', 'CLARIX_PRODUCTS'];
 
-/* Barevné varianty úvodu (20). „modra“ = původní vzhled beze změny. Ostatní: [název, anglicky,
+/* Barevné varianty úvodu (21). „modra“ = původní vzhled beze změny. Ostatní: [název, anglicky,
    pozadí: vlevo nahoře, střed nahoře, vpravo nahoře, záře vlevo, záře střed, záře vpravo, pod obzorem, dole,
-   barvy hran, ikon a předmětů (3 odstíny), světla (2)]. Odkaz na variantu: ?barva=zare; bez tlačítka „Barvy“: BARVY_TLACITKO = false */
+   barvy hran, ikon a předmětů (3 odstíny), světla (2), 1 = prohnutý obzor se svítící linkou]. Odkaz na variantu: ?barva=zare; bez tlačítka „Barvy“: BARVY_TLACITKO = false */
 const BARVY_TLACITKO = true, VYCHOZI = 'modra';
 const SADY = {
   zare: ['Fialová záře', 'Violet glow', '#14000f #4a0768 #6f86dc #ff2a9a #ff2bf0 #ff9bff #160f38 #141a52', '#ff7be0 #c58bff #9db0ff', '#ff4fd8 #8f7bff'],
+  magenta: ['Magenta a modrá', 'Magenta and blue', '#08020c #32087a #3f8cff #ff22a6 #ff25ff #8688ff #1a0f3c #20245e', '#ff78e4 #b98cff #8fb4ff', '#ff3fe0 #4a7dff', 1],
   pulnoc: ['Půlnoc', 'Midnight', '#04030f #1a1450 #3d3fa0 #4a35d8 #6f5bff #a9a2ff #0a0a24 #10123a', '#9c92ff #8fa2ff #b7a6ff', '#7b6bff #5a7bff'],
   ametyst: ['Ametyst', 'Amethyst', '#0c0316 #36106a #7a4fc4 #8b2be2 #b04dff #dba6ff #160a2c #1e1244', '#cf9bff #b68bff #e0b3ff', '#b566ff #8a5bff'],
   levandule: ['Levandule', 'Lavender', '#15121f #4b4278 #a79ad6 #a48be0 #cbb4ff #efe0ff #1c1930 #272346', '#d9c9ff #c6c2ff #ead2ff', '#c3a9ff #a9b0ff'],
@@ -42,16 +43,17 @@ const SADY = {
   grafit: ['Stříbrná', 'Silver', '#050607 #23272e #68717f #8f99a8 #c9d1dc #eef2f7 #101216 #181b21', '#dfe6f0 #cfd8e6 #e6ebf3', '#c3cede #8d9bb0'],
 };
 export const BARVY = { modra: { cs: 'Modrá', en: 'Blue', dot: 'linear-gradient(135deg,#0a1b4d,#2f7bff)' } };
-for (const [k, [cs, en, sky, acc, light]] of Object.entries(SADY)) { const S8 = sky.split(' '), [a, b, c] = acc.split(' ');
-  BARVY[k] = { cs, en, sky: S8, acc: [a, b, c, b, a], light: ['#' + new THREE.Color('#ffffff').lerp(new THREE.Color(a), .25).getHexString(), ...light.split(' ')], glass: .33, dot: `linear-gradient(135deg,${S8[1]},${S8[4]} 55%,${S8[5]})` }; }
-const SKY = `uniform vec3 uSky[8];
+for (const [k, [cs, en, sky, acc, light, obzor = 0]] of Object.entries(SADY)) { const S8 = sky.split(' '), [a, b, c] = acc.split(' ');
+  BARVY[k] = { cs, en, obzor, sky: S8, acc: [a, b, c, b, a], light: ['#' + new THREE.Color('#ffffff').lerp(new THREE.Color(a), .25).getHexString(), ...light.split(' ')], glass: .33, dot: `linear-gradient(135deg,${S8[1]},${S8[4]} 55%,${S8[5]})` }; }
+const SKY = `uniform vec3 uSky[8];uniform float uObz;
   vec3 nebe(vec2 u,float t,float soft){          // noční obloha: tmavá vlevo, světlá vpravo, svítící obzor, dole klid
-    float h=.45+.022*sin(u.x*4.2+t*.22)+.012*sin(u.x*9.-t*.17), y=u.y-h;
+    float h=.45+.022*sin(u.x*4.2+t*.22)+.012*sin(u.x*9.-t*.17); h=mix(h,.27+.46*(u.x-.54)*(u.x-.54)+.012*sin(u.x*3.+t*.2),uObz); float y=u.y-h;
     float x=clamp(u.x+.05*sin(u.y*3.+t*.13),0.,1.);
     vec3 up=mix(mix(uSky[0],uSky[1],smoothstep(.12,.55,x)),uSky[2],smoothstep(.5,1.,x));
     vec3 gl=mix(mix(uSky[3],uSky[4],smoothstep(.0,.5,x)),uSky[5],smoothstep(.5,1.,x));
     vec3 hi=mix(gl,up,smoothstep(0.,.5,y)), lo=mix(uSky[6],uSky[7],smoothstep(0.,-.45,y));
-    return mix(lo,hi,smoothstep(-soft,soft,y));}`;
+    float ss=mix(soft,soft*.35,uObz);
+    return mix(lo,hi,smoothstep(-ss,ss,y))+uObz*step(soft,.05)*(gl*.5+.25)*exp(-abs(y)*110.);}`;
 
 export function createPanely(R, opt = {}) {
   const url = opt.url || 'img/3d/clarix-panely.glb?v=1', card = opt.card || null;
@@ -66,10 +68,10 @@ export function createPanely(R, opt = {}) {
   odrazy('#dbe6ff', '#8fb6ff', '#3d7dff', '#5b9bff');
 
   /* barevná varianta: společné hodnoty pro shadery */
-  const lin = c => new THREE.Color(c), TU = { uRes: { value: new THREE.Vector2(1, 1) }, uTh: { value: 0 }, uTt: { value: 0 }, uGlass: { value: 0 }, uSky: { value: Array.from({ length: 8 }, () => new THREE.Color(0)) } };
+  const lin = c => new THREE.Color(c), TU = { uRes: { value: new THREE.Vector2(1, 1) }, uTh: { value: 0 }, uTt: { value: 0 }, uGlass: { value: 0 }, uObz: { value: 0 }, uSky: { value: Array.from({ length: 8 }, () => new THREE.Color(0)) } };
 
   /* pozadí: hluboká modrá záře + jemný prach */
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 }, uRes: TU.uRes, uTh: TU.uTh, uSky: TU.uSky },
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 }, uRes: TU.uRes, uTh: TU.uTh, uObz: TU.uObz, uSky: TU.uSky },
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform float t,k,uTh;uniform vec2 uRes;varying vec2 v;${SKY}
       void main(){if(uTh>.5){gl_FragColor=vec4(nebe(gl_FragCoord.xy/uRes,t,.03)*k,0.);return;}vec2 p=(v-.5)*vec2(1.6,1.);
@@ -100,7 +102,7 @@ export function createPanely(R, opt = {}) {
   const KLIC = { 'polished shell': [.05, .012], 'optical rim': [.5, .1], 'luminous edge': [.9, .8], 'glossy accents': [.2, .07], 'blue wave': [.26, .06] };
   let barvaN = 'modra';
   const obarvi = () => {
-    const b = BARVY[barvaN], on = !!b.sky; TU.uTh.value = on ? 1 : 0; TU.uGlass.value = b.glass || 0;
+    const b = BARVY[barvaN], on = !!b.sky; TU.uTh.value = on ? 1 : 0; TU.uGlass.value = b.glass || 0; TU.uObz.value = b.obzor || 0;
     if (on) b.sky.forEach((c, i) => TU.uSky.value[i].set(c));
     const L = b.light; odrazy(...(on ? [L[0], L[0], L[1], L[2]] : ['#dbe6ff', '#8fb6ff', '#3d7dff', '#5b9bff']));
     dust.material.color.set(on ? L[0] : '#7fa6ff'); sweep.color.set(on ? L[0] : '#bcd4ff'); roam.color.set(on ? L[1] : '#3d7dff'); key.color.set(on ? L[0] : '#dfe8ff');
