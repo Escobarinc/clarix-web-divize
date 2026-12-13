@@ -8,42 +8,48 @@
    Načítá se až při prvním vybrání pohledu; nálet se spustí znovu při každém přepnutí na Panely. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const LINKS = { CLARIX_HERO: '#kontakt', CLARIX_SYSTEMS: 'sluzby.html', CLARIX_GROWTH: 'business-growth.html', CLARIX_DIGITAL: 'weby-nove-generace.html', CLARIX_PRODUCTS: 'pripadove-studie.html' };
+const LINKS = { CLARIX_HERO: '#kontakt', CLARIX_SYSTEMS: 'systems.html', CLARIX_GROWTH: 'growth.html', CLARIX_DIGITAL: 'digital.html', CLARIX_PRODUCTS: 'products.html' };
 const ORDER = ['CLARIX_HERO', 'CLARIX_SYSTEMS', 'CLARIX_GROWTH', 'CLARIX_DIGITAL', 'CLARIX_PRODUCTS'];
 
 export function createPanely(R, opt = {}) {
   const url = opt.url || 'img/3d/clarix-panely.glb?v=1', card = opt.card || null;
   const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(28, 1, .1, 120);
   S.background = new THREE.Color('#03040a');
-  const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .6; pm.dispose();
+  // odrazy: tmavé studio s pár světelnými pásy – sklo zůstane čiré a kontrastní (světlá místnost ho dělala mléčným)
+  { const E = new THREE.Scene(); E.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({ color: '#010207', side: THREE.BackSide })));
+    const strip = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); E.add(m); };
+    strip(8, 1.6, -5, 9, 4, '#dbe6ff', 2.2); strip(1.2, 11, 10, 1, 1, '#8fb6ff', 4); strip(1.2, 11, -10, 0, -3, '#3d7dff', 4); strip(10, .8, 0, -8, 6, '#5b9bff', 2);
+    const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(E, .015).texture; S.environmentIntensity = .75; pm.dispose(); }
 
   /* pozadí: hluboká modrá záře + jemný prach */
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 } },
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform float t,k;varying vec2 v;void main(){vec2 p=(v-.5)*vec2(1.6,1.);
       float a=exp(-dot(p-vec2(-.12,-.2),p-vec2(-.12,-.2))*7.)*.55, b=exp(-dot(p-vec2(.25+.03*sin(t*.2),.12),p-vec2(.25+.03*sin(t*.2),.12))*9.)*.35;
-      vec3 c=vec3(.012,.03,.09)*a*k+vec3(.02,.05,.14)*b*k; gl_FragColor=vec4(c+vec3(.012,.014,.03),1.);}` }));
+      vec3 c=vec3(.004,.014,.06)*a*k+vec3(.005,.018,.075)*b*k; gl_FragColor=vec4(c+vec3(.0012,.0018,.0055),1.);}` }));
   bg.position.z = -14; S.add(bg);
   const DN = 900, dpos = new Float32Array(DN * 3); for (let i = 0; i < DN; i++) { dpos[i * 3] = (Math.random() - .5) * 26; dpos[i * 3 + 1] = (Math.random() - .5) * 15; dpos[i * 3 + 2] = -10 + Math.random() * 12; }
   const dG = new THREE.BufferGeometry(); dG.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
   const dust = new THREE.Points(dG, new THREE.PointsMaterial({ color: '#7fa6ff', size: .028, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); S.add(dust);
 
   const sweep = new THREE.PointLight('#bcd4ff', 0, 14, 1.4); S.add(sweep);
-  const roam = new THREE.PointLight('#3d7dff', 5, 12, 1.5); S.add(roam);
+  const roam = new THREE.PointLight('#3d7dff', 2.2, 12, 1.5); S.add(roam);
   const key = new THREE.DirectionalLight('#dfe8ff', .55); key.position.set(-4, 5, 6); S.add(key);
 
   /* postprocess: MSAA + bloom */
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(R, rt); composer.setPixelRatio(1);
   composer.addPass(new RenderPass(S, C));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .55, .5, .82); composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .26, .3, .85); composer.addPass(bloom);
+  /* záře jen z 3D předmětů, hran a komet: potisk karet má v alfě 0 a do záře nevstupuje, takže písmo zůstane ostré */
+  const patch = (m, a, b) => { if (!m.fragmentShader.includes(a)) { console.warn('Panely: úprava shaderu nesedí', a); return; } m.fragmentShader = m.fragmentShader.replace(a, b); m.needsUpdate = true; };
+  patch(bloom.materialHighPassFilter, 'gl_FragColor = mix( outputColor, texel, alpha );', 'gl_FragColor = mix( outputColor, vec4( min( texel.rgb, vec3( 1.15 ) ), 1. ), alpha * clamp( texel.a, 0., 1. ) );');
+  const out = new OutputPass(); out.material.fragmentShader = out.material.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.a = 1.;\n}'); composer.addPass(out);
   const buf = new THREE.Vector2(), bufLast = new THREE.Vector2();
 
   const pivot = new THREE.Group(); S.add(pivot);
@@ -52,7 +58,7 @@ export function createPanely(R, opt = {}) {
   const cG = new THREE.BufferGeometry(); cG.setAttribute('position', new THREE.BufferAttribute(cPos, 3)); cG.setAttribute('a', new THREE.BufferAttribute(cA, 1)); cG.setAttribute('s', new THREE.BufferAttribute(cS, 1));
   const comets = new THREE.Points(cG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 } },
     vertexShader: 'attribute float a,s;uniform float px;varying float va;void main(){va=a;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=s*px/-mv.z;gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'varying float va;void main(){float d=length(gl_PointCoord-.5)*2.;float k=exp(-d*d*4.);gl_FragColor=vec4(mix(vec3(.3,.55,1.),vec3(.9,.96,1.),va*va)*k*va*2.6,1.);}' }));
+    fragmentShader: 'varying float va;void main(){float d=length(gl_PointCoord-.5)*2.;float k=exp(-d*d*4.);gl_FragColor=vec4(mix(vec3(.3,.55,1.),vec3(.9,.96,1.),va*va)*k*va*1.7,1.);}' }));
   comets.frustumCulled = false; pivot.add(comets);
   let SEG = []; const C8 = Array.from({ length: NC }, () => ({ seg: -1, t: 0, v: 1, wait: Math.random() * 2, dir: 1 }));
   const launch = (c, segs) => { const list = segs && segs.length ? segs : SEG; if (!list.length) return;
@@ -99,9 +105,10 @@ export function createPanely(R, opt = {}) {
         o.material = (Array.isArray(o.material) ? o.material : [o.material]).map(m => {
           if (/high resolution face/.test(m.name)) { m.toneMapped = false; if (m.map) { m.map.anisotropy = aniso; m.map.needsUpdate = true; }
             m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
-              sh.fragmentShader = 'uniform float uDim, uSheen;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+              sh.fragmentShader = 'uniform float uDim, uSheen;\n' + sh.fragmentShader.replace('#include <map_fragment>', `diffuseColor *= texture2D(map, vMapUv, -.6);   // ostřejší písmo
                 float sx = vMapUv.x * .8 + (1. - vMapUv.y) * .55, sd = sx - uSheen;
-                diffuseColor.rgb = diffuseColor.rgb * uDim + vec3(.7, .82, 1.) * (exp(-sd * sd * 90.) * .45 + exp(-sd * sd * 1500.) * .9);`); };
+                diffuseColor.rgb = diffuseColor.rgb * uDim + vec3(.7, .82, 1.) * (exp(-sd * sd * 90.) * .07 + exp(-sd * sd * 1500.) * .22);`)
+                .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a = 0.;'); };
             m.needsUpdate = true; return m; }
           if (/optical rim|luminous edge/i.test(m.name)) { const c = m.clone(); c.userData.e0 = c.emissiveIntensity; flashMats.push(c); return c; }
           return m; });
@@ -113,8 +120,8 @@ export function createPanely(R, opt = {}) {
     root.removeFromParent();
     mixer = new THREE.AnimationMixer(pivot);
     g.animations.forEach(a => mixer.clipAction(a).play());
-    ready = true; introT = 0;
-  });
+    ready = true; introT = 0; if (opt.onReady) opt.onReady();
+  }, undefined, e => { console.warn('Panely: model se nenačetl', e); if (opt.onError) opt.onError(); });
 
   /* rozložení: na šířku podle GLB (Hero vlevo, 2×2 vpravo); na výšku Hero nahoře a 2×2 pod ním */
   let portrait = null, content = new THREE.Vector2(7.4, 4.3);
@@ -137,17 +144,22 @@ export function createPanely(R, opt = {}) {
   const ease = p => 1 - Math.pow(1 - p, 4), back = p => { const c = 1.15, q = p - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
   let cyc = 0, featI = -1, prevHover = null;
   const feature = i => { featI = i; cyc = 0; const p = P[i]; if (!p) return; p.spin = 0; p.sheen = 0; burst(i); };
-  const intro = () => { introT = 0; featI = -1; cyc = 0; P.forEach(p => { p.landed = false; p.flash = 0; p.feat = 0; p.spin = -1; p.sheen = -1; }); };
+  const intro = () => { introT = opt.still ? 3 : 0; featI = -1; cyc = 0; P.forEach(p => { p.landed = !!opt.still; p.flash = 0; p.feat = 0; p.spin = -1; p.sheen = -1; }); };
 
+  const pick = () => { let best = null; P.forEach(p => { const h = ray.intersectObjects(p.hitMeshes, false)[0]; if (h && (!best || h.distance < best.d)) best = { p, d: h.distance }; }); return best && best.p; };
   if (card) {
     card.addEventListener('click', e => {
-      if (performance.now() - lastFrame > 250 || !hover || e.target.closest('button,a,input')) return;
-      if (hover.link.startsWith('#')) { const el = document.querySelector(hover.link); el ? el.scrollIntoView({ behavior: 'smooth' }) : (location.hash = hover.link); }
-      else location.href = hover.link;
+      if (!ready || !lastFrame || (!opt.still && performance.now() - lastFrame > 250) || e.target.closest('button,a,input')) return;
+      // karta podle místa kliknutí (na dotyku se prst před klepnutím nehýbe, takže „hover“ by byl starý)
+      const r = R.domElement.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(nd, C);
+      const hit = pick(); if (!hit) return;
+      if (hit.link.startsWith('#')) { const el = document.querySelector(hit.link); el ? el.scrollIntoView({ behavior: 'smooth' }) : (location.hash = hit.link); }
+      else location.href = hit.link;
     });
   }
 
   const frame = (w, h, dt, mx, my, act = 1) => {
+    if (opt.still) dt = 0;                 // omezený pohyb: karty rovnou na místě, bez náletu a střídání
     lastFrame = performance.now(); T += dt;
     R.getDrawingBufferSize(buf);
     if (!buf.equals(bufLast)) { bufLast.copy(buf); composer.setSize(buf.x, buf.y); bloom.resolution.set(buf.x, buf.y); }
@@ -159,7 +171,7 @@ export function createPanely(R, opt = {}) {
 
     /* kamera: obsah přes celou kartu, nahoře místo pro přepínače */
     const tn = Math.tan(THREE.MathUtils.degToRad(C.fov / 2));
-    const reserveTop = portrait ? .16 : .15, reserveBot = portrait ? .03 : .05;
+    const reserveTop = opt.top ? Math.min(.3, Math.max(portrait ? .16 : .15, opt.top / h)) : .055, reserveBot = .055;
     const useH = 1 - reserveTop - reserveBot;
     const dist = Math.max(content.y / useH / 2 / tn, content.x / .94 / 2 / tn / asp);
     const hh = dist * tn, offY = (reserveTop - reserveBot) * hh;      // posun obsahu dolů
@@ -172,9 +184,8 @@ export function createPanely(R, opt = {}) {
 
     /* hover */
     hover = null;
-    if (ready && act && it > 2.2) { nd.set(mx, my); ray.setFromCamera(nd, C); let best = null;
-      P.forEach(p => { const hit = ray.intersectObjects(p.hitMeshes, false)[0]; if (hit && (!best || hit.distance < best.d)) best = { p, d: hit.distance }; });
-      hover = best && (Math.abs(mx) < 1 && Math.abs(my) < 1) ? best.p : null; }
+    if (ready && act && it > 2.2) { nd.set(mx, my); ray.setFromCamera(nd, C);
+      hover = Math.abs(mx) < 1 && Math.abs(my) < 1 ? pick() : null; }
     if (card) card.style.cursor = hover ? 'pointer' : '';
 
     /* reflektor: po náletu se panely střídají každé ~3,4 s; panel pod myší má přednost */
@@ -198,30 +209,30 @@ export function createPanely(R, opt = {}) {
       p.lift += ((hover === p ? .28 : 0) - p.lift) * Math.min(1, dt * 7);
       const base = p.target.clone().sub(p.t0);
       const fe = p.feat * p.feat * (3 - 2 * p.feat);
-      p.w.position.set(base.x + fx * (1 - e), base.y + fy * (1 - e), fz * (1 - e) + p.lift + fe * .55);
+      p.w.position.set(base.x + fx * (1 - e), base.y + fy * (1 - e), fz * (1 - e) + p.lift * .5 + fe * .16);
       // pozice uzlu je t0 + animace GLB; wrapper drží rozložení
       const rx = (1 - b) * (1.1 + r[3] * .5), ry = (1 - b) * ((r[0] - .5) * 1.6), rz = (1 - b) * ((r[1] - .5) * .7);
       const hx = hover === p ? -(my - 0) * .06 : 0, hy = hover === p ? mx * .08 : 0;
       p.w.rotation.set(rx + hx, ry + hy, rz);
-      p.w.scale.setScalar(.55 + .45 * e + p.lift * .1 + fe * .05);
+      p.w.scale.setScalar(.55 + .45 * e + p.lift * .04 + fe * .012);
       if (!p.landed && pr > .82) { p.landed = true; p.flash = 1; p.sheen = 0; }
       // 3D předmět: vyskočí a otočí se dokola (animace z GLB už je v této snímku nastavená, přičítáme k ní)
       if (p.spin >= 0) { p.spin += dt / 1.7; if (p.spin >= 1) p.spin = -1; }
       if (p.piv) { const sp = p.spin < 0 ? 0 : p.spin, se = sp < .5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
         const big = i === 0 ? .45 : 1;   // kostka u Hero je velká – vyskočí méně
-        p.piv.position.z += fe * .7 * big; p.piv.position.y += fe * .08 * big; p.piv.scale.setScalar(1 + fe * .4 * big); if (sp > 0) p.piv.rotateY(se * Math.PI * 2); }
+        p.piv.position.z += fe * .5 * big; p.piv.position.y += fe * .08 * big; p.piv.scale.setScalar(1 + fe * .18 * big); if (sp > 0) p.piv.rotateY(se * Math.PI * 2); }
       // lesk přes potisk + ztmavení ostatních
       if (p.sheen >= 0) { p.sheen += dt / 1.1; if (p.sheen >= 1) p.sheen = -1; }
       p.U.uSheen.value = p.sheen < 0 ? 5 : -.35 + p.sheen * 2.1;
-      p.U.uDim.value = i === featI ? 1 + fe * .08 : 1 - .5 * F;
+      p.U.uDim.value = i === featI ? 1 : 1 - .1 * F;
       p.flash = Math.max(0, p.flash - dt * 1.6);
-      p.flashMats.forEach(m => m.emissiveIntensity = (m.userData.e0 || 1) * (1 + 5 * p.flash * p.flash + fe * 3.5 - (i === featI ? 0 : .6 * F)));
+      p.flashMats.forEach(m => m.emissiveIntensity = (m.userData.e0 || 1) * (.7 + 1.2 * p.flash * p.flash + fe * .35 - (i === featI ? 0 : .12 * F)));
       p.w.visible = it > delay - .05;
     });
 
     /* světlo: průlet přes hrany při náletu, pak jemně za myší */
     const sp = Math.min(1, Math.max(0, (it - .6) / 2.2));
-    sweep.intensity = sp > 0 && sp < 1 ? 40 * Math.sin(sp * Math.PI) : 0; sweep.position.set(-7 + 14 * sp, 1.5 + offY, 3);
+    sweep.intensity = sp > 0 && sp < 1 ? 18 * Math.sin(sp * Math.PI) : 0; sweep.position.set(-7 + 14 * sp, 1.5 + offY, 3);
     roam.position.set(mx0 * 4, my0 * 2.5 + offY, 3.2);
     const fade = Math.min(1, it / 1.2); bg.material.uniforms.k.value = fade; bg.material.uniforms.t.value = T; dust.material.opacity = .55 * fade;
     dust.rotation.z = T * .01; dust.position.y = Math.sin(T * .2) * .2;

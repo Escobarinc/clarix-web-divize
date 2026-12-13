@@ -250,7 +250,7 @@
     .from('.hero__mark .mark__dash', { scaleX: 0, duration: 1.4 }, '<.2');
   intro
     .from('.hero__card', { clipPath: 'inset(14% 4% 0% 4% round 32px)', y: 60, duration: 1.6, ease: 'expo.inOut' }, PEN ? 0 : '<-.1')
-    .from(['.hero__top', '.hero__h', '.hero__ctas .btn'], { y: 40, opacity: 0, duration: 1.2, stagger: .08 }, '-=.9');
+    .from(['.hero__top', '.hero__h', '.hero__ctas'], { y: 40, opacity: 0, duration: 1.2, stagger: .08 }, '-=.9');
 
   /* Hero card subtle parallax on scroll */
   if (HOME) gsap.to('.hero__card', { yPercent: 6, scale: .98, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });

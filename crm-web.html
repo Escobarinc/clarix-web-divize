@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLARIX CRM · CRM na míru</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#04050a;color:#eef1f8;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .ui{position:fixed;inset:0;pointer-events:none}
+  .ui a,.ui button{pointer-events:auto}
+  .logo{position:absolute;top:28px;left:40px;font-weight:800;letter-spacing:.14em;font-size:20px;color:#eef1f8;text-decoration:none}
+  .logo b{color:#5b8cff}
+  .tag{position:absolute;top:32px;right:40px;font:500 11px 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8a93ad}
+  .tag a{color:#8a93ad;text-decoration:none;border-bottom:1px solid #8a93ad55}
+  .copy{position:absolute;left:clamp(24px,5vw,80px);top:50%;transform:translateY(-50%);width:min(36vw,470px);
+    opacity:0;animation:in 1s .9s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes in{from{opacity:0;transform:translateY(calc(-50% + 18px))}to{opacity:1;transform:translateY(-50%)}}
+  .k{font:500 12px 'Roboto Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5b8cff}
+  h1{font-size:clamp(34px,4.3vw,62px);font-weight:650;letter-spacing:-.03em;line-height:1.03;margin:.35em 0 .4em}
+  h1 span{background:linear-gradient(90deg,#8fb2ff,#3d7dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .p{color:#aeb6cc;font-size:clamp(15px,1.25vw,18px);line-height:1.6}
+  .row{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .cta{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;background:#3d7dff;color:#fff;font-weight:600;text-decoration:none;
+    box-shadow:0 0 44px -8px #3d7dff;transition:transform .2s}
+  .cta:hover{transform:translateY(-2px)}
+  .ghost{display:inline-flex;align-items:center;padding:15px 22px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff0a;color:#eef1f8;text-decoration:none;font-weight:500;backdrop-filter:blur(8px)}
+  .ghost:hover{background:#ffffff18}
+  .facts{margin-top:38px;display:flex;gap:28px;color:#8a93ad;font-size:13px}
+  .facts b{display:block;color:#eef1f8;font-size:22px;font-weight:650;letter-spacing:-.01em}
+  @media (max-width:860px){
+    .copy{top:auto;bottom:28px;transform:none;width:auto;right:24px;animation-name:inm}
+    @keyframes inm{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    h1{font-size:clamp(30px,8vw,40px)}
+    .p{font-size:15px}
+    .facts{display:none}
+    .row{margin-top:20px}
+    .tag{display:none}
+    .logo{left:24px}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="ui">
+  <a class="logo" href="index.html">CLA<b>R</b>IX</a>
+  <div class="tag"><a href="systems.html">CLARIX Systems</a></div>
+  <div class="copy">
+    <div class="k">CLARIX Systems · CRM na míru</div>
+    <h1>CRM, které drží <span>obchod pohromadě</span></h1>
+    <p class="p">Poptávky, zákazníci, nabídky i faktury v jednom přehledném systému. Postavený na míru vaší firmě – s AI, která hlídá, aby žádný obchod neutekl.</p>
+    <div class="row">
+      <a class="cta" href="index.html#kontakt">Nezávazná konzultace →</a>
+      <a class="ghost" href="systems.html">Všechny služby</a>
+    </div>
+    <div class="facts"><div><b>1 systém</b>místo pěti tabulek</div><div><b>AI</b>připomene každý obchod</div><div><b>na míru</b>vaší firmě</div></div>
+  </div>
+</div>
+<script type="module" src="crm-web.js?v=5"></script>
+</body>
+</html>

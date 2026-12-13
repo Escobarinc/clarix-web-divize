@@ -16,7 +16,7 @@
       .from('.ph__k', { y: 20, opacity: 0, duration: 1 })
       .from('.ph__t', { yPercent: 35, opacity: 0, duration: 1.4 }, '<.05')
       .from('.ph__card', { clipPath: 'inset(14% 4% 0% 4% round 32px)', y: 60, duration: 1.6, ease: 'expo.inOut' }, '<.05')
-      .from(['.ph__lead', '.ph__ctas .btn', '.ph__extra'], { y: 36, opacity: 0, duration: 1.1, stagger: .08 }, '-=.9');
+      .from(['.ph__lead', '.ph__ctas', '.ph__extra'], { y: 36, opacity: 0, duration: 1.1, stagger: .08 }, '-=.9');
     $$('.sec__head').forEach(h => gsap.from(h.querySelector('.sec__k'), { opacity: 0, x: -16, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
   }
 

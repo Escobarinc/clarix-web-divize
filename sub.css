@@ -667,3 +667,8 @@
 @media (min-width:768px){.ph__card:has(.ph__extra) .ph__img--wide{max-height:calc(var(--phx,100%) - 6px)}}
 .pcard__img img.pcard__web{width:94%;height:94%}
 .pcard:hover .pcard__img img.pcard__web{transform:translateY(-6px) scale(1.03)}
+
+/* O nás: úvodní text v kartě je velký – vedle fotky je na něj místo */
+.ph__card:has(.ph__img--photo):not(:has(.ph__extra)) .ph__in{max-width:min(760px,56%);gap:36px}
+.ph__card:has(.ph__img--photo):not(:has(.ph__extra)) .ph__lead p{font-size:clamp(26px,2.9vw,44px);line-height:1.18;letter-spacing:-.03em;color:#fff;text-wrap:pretty}
+@media (max-width:767px){.ph__card:has(.ph__img--photo):not(:has(.ph__extra)) .ph__in{max-width:none;gap:28px}}

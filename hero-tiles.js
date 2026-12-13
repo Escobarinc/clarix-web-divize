@@ -230,7 +230,10 @@ function themeSwitch(canvas, apply) {
 
 /* camera view: 'sikmo' (angled, default) or 'zepredu' (tiles face the viewer) */
 const VKEY = 'clarix-pohled';
-const view = { mode: (() => { try { const m = new URLSearchParams(location.search).get('pohled') || localStorage.getItem(VKEY); return ['zepredu', 'holo', 'vlakna', 'klavesy', 'castice', 'panely', 'vzlet'].includes(m) ? m : 'sikmo'; } catch (e) { return 'sikmo'; } })(),
+/* úvod je napevno „Panely“ (5 karet = rozcestník). Ostatní pohledy zůstávají v kódu: ?pohled=holo ukáže jeden, ?ladeni=1 vrátí přepínače. */
+const VIEW0 = 'panely', TUNE = new URLSearchParams(location.search).has('ladeni');
+const view = { mode: (() => { const ok = ['sikmo', 'zepredu', 'holo', 'vlakna', 'klavesy', 'castice', 'panely', 'vzlet'], q = new URLSearchParams(location.search).get('pohled');
+  if (ok.includes(q)) return q; if (TUNE) try { const m = localStorage.getItem(VKEY); if (ok.includes(m)) return m; } catch (e) {} return VIEW0; })(),
   get front() { return this.mode !== 'sikmo' && this.mode !== 'vzlet'; } };
 function viewSwitch(canvas) {
   const card = canvas.parentElement; if (!card) return;
@@ -307,7 +310,7 @@ export function heroTiles(canvas) {
     emK.value = TH ? .38 : .7;
     hzMat.uniforms.cA.value.set(TH ? TH.hz[0] : '#ff2680'); hzMat.uniforms.cB.value.set(TH ? TH.hz[1] : '#338cff'); hzMat.uniforms.rb.value = TH ? 0 : .35;
   };
-  themeSwitch(canvas, applyTheme); viewSwitch(canvas);
+  if (TUNE) { themeSwitch(canvas, applyTheme); viewSwitch(canvas); } else canvas.parentElement.dataset.pohled = view.mode;
   let vk = view.front ? 1 : 0;
 
   /* ---- holo wall: flat mirror tiles that tilt like a sea of little mirrors; each one reflects a slice of one
@@ -524,9 +527,10 @@ export function heroTiles(canvas) {
   let pan = null, panLoad = null, panPrev = 0;
   /* ---- rise view (GLB panels rise out of the tile floor): lives inside the tile scene, loaded only when picked ---- */
   let vz = null, vzLoad = null, vzOn = false;
+  const panFail = () => { view.mode = 'sikmo'; canvas.parentElement.dataset.pohled = 'sikmo'; if (still) frame(); };   // karty se nenačetly: dlaždice s textem a tlačítky
   const panelyFrame = () => {
     const want = Math.min(devicePixelRatio, 2); if (DPR < want - .01) setDpr(want);     // panely: plné rozlišení (ostré texty), bez snižování kvality
-    if (!pan) { if (!panLoad) panLoad = import('./hero-panely.js?v=9').then(m => { pan = m.createPanely(R, { card: canvas.parentElement }); }); R.setRenderTarget(null); R.setClearColor('#03040a', 1); R.clear(); return; }
+    if (!pan) { if (!panLoad) panLoad = import('./hero-panely.js?v=15').then(m => { pan = m.createPanely(R, { card: canvas.parentElement, still, top: TUNE ? 118 : 0, onReady: () => { if (still) panelyFrame(); }, onError: panFail }); }).catch(panFail); R.setRenderTarget(null); R.setClearColor('#03040a', 1); R.clear(); return; }
     if (!panPrev) pan.intro();                                                             // znovu nálet při každém přepnutí na Panely
     const now = performance.now(), dt = panPrev ? Math.min(.05, (now - panPrev) / 1000) : .016; panPrev = now;
     pan.frame(canvas.clientWidth, canvas.clientHeight, dt, activeT ? ndc.x : 0, activeT ? ndc.y : 0, activeT);
@@ -601,6 +605,7 @@ export function heroTiles(canvas) {
     composer.render();
     const now = performance.now(); if (!vzOn) quality((now - prev) / 1000, t); prev = now;
   };
+  if (still) { new ResizeObserver(() => frame()).observe(canvas); canvas.parentElement.addEventListener('pointermove', () => { if (view.mode === 'panely') panelyFrame(); }); }
   if (location.search.includes('dbg')) canvas._dbg = { R, frame, setDpr, get dpr() { return DPR; } };   // measuring hook, only with ?dbg
   new IntersectionObserver(([e]) => { R.setAnimationLoop(e.isIntersecting && !still ? frame : null); if (still) frame(); }).observe(canvas);
 }
