@@ -738,3 +738,7 @@ ul{list-style:none}
 /* CLARIX Products: čitelný text nad stěnou projektů */
 .ph .ph__card--rw:has(.svcidx)::after{background:linear-gradient(0deg,rgba(0,0,0,.94) 20%,rgba(0,0,0,.6) 55%,rgba(0,0,0,.1))}
 @media (max-width:767px){.ph .ph__card--rw:has(.svcidx)::after{background:linear-gradient(0deg,rgba(0,0,0,.94) 45%,rgba(0,0,0,.7))}}
+
+/* telefon: nic nesmí přesáhnout displej (jinak vpravo zmizí tlačítko menu) */
+.work{overflow-x:clip}
+@media (max-width:767px){.svc__grid{grid-template-columns:minmax(0,1fr)}.svc__title{font-size:min(64px,13.6vw)}}
