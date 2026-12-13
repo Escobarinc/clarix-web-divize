@@ -11,7 +11,7 @@
   const NEW = ['clarix-monitor','bobina-marketplace','clarix-flow','demode-music','dluhopisovy-radar','esignature','havarix','hero-3d',
     'investicni-volba','investorska-platforma','jesenicka-vyhlidka','lukaspecenka-cz','oktagon-manager','pcc',
     'petr-blazek-fitness','porsche-911','reentry','remix-studio','select-club','splitlab','tokyo-builder','viola']
-    .flatMap(n => [`img/reel-nove/${n}-1.jpg`, `img/reel-nove/${n}-2.jpg`]);
+    .flatMap(n => [`img/reel-nove/${n}-1.jpg?v=2`, `img/reel-nove/${n}-2.jpg?v=2`]);
   if (!inHero) IMGS.splice(0, IMGS.length, ...NEW);
   const COLS = 7, PER = inHero ? 4 : Math.ceil(IMGS.length / COLS); // každá fotka je ve zdi aspoň jednou
   const wall = document.createElement('div'); wall.className = 'rw'; wall.setAttribute('aria-hidden', 'true');
