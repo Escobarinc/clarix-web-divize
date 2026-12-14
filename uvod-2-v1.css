@@ -1,0 +1,63 @@
+/* ÚVOD 2: nápis z částic, kostka ze čtyř dílů a čtyři panely divizí na výšku.
+   Skleněné panely, kostku, 3D předměty a částice kreslí uvod-2.js do plátna přes celou kartu;
+   texty v panelech jsou obyčejné HTML nad plátnem (ostré písmo). Bez WebGL (.is-plain) je vše vidět jako běžná stránka. */
+.hero__card.u2{--c1:#3d8bff;--c2:#7a6bff;--c3:#c05cff;--c4:#ff4fb8;
+  padding:26px 28px 28px;background:#04030b;min-height:0;display:flex;flex-direction:column;align-items:stretch}
+.hero__card.u2::after{display:none}
+.u2 > :not(canvas){position:relative;z-index:2}
+
+.u2__top{display:flex;flex-direction:column;align-items:center;text-align:center}
+.u2__mark{display:flex;align-items:center;justify-content:center;gap:.26em;font-size:clamp(30px,4.5vw,66px);font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.u2__mark span{display:block}
+.u2__cube{width:1.9em;height:1.9em;margin:-.1em 0;flex:none;border-radius:20%;cursor:pointer}
+.u2__cube:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.u2__lead{margin-top:4px;max-width:36em;font-size:clamp(16px,1.5vw,21px);font-weight:400;line-height:1.4;letter-spacing:-.01em;color:rgba(255,255,255,.86);text-wrap:balance}
+.u2__cta{display:flex;justify-content:center;margin-top:16px}
+.u2__cta .btn{height:52px;padding:0 28px;border-radius:15px;font-size:15px}
+
+.u2__grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:100%;max-width:1480px;margin:22px auto 0}
+.u2__col{display:flex;flex-direction:column;min-width:0}
+.u2__col:nth-child(1){--c:var(--c1)}.u2__col:nth-child(2){--c:var(--c2)}.u2__col:nth-child(3){--c:var(--c3)}.u2__col:nth-child(4){--c:var(--c4)}
+.u2__name{padding-bottom:14px;font-size:clamp(22px,2.5vw,36px);font-weight:600;letter-spacing:-.02em;line-height:1;text-align:center;white-space:nowrap}
+.u2__p{position:relative;flex:1;display:flex;flex-direction:column;padding:20px 24px 22px;border-radius:26px;color:#fff;-webkit-tap-highlight-color:transparent}
+.u2__p::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:50px}     /* název nad panelem patří k odkazu */
+.u2__p:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.u2__p ul{font-size:clamp(15px,1.28vw,18px);font-weight:450;line-height:1.3;letter-spacing:-.01em}
+.u2__p li{padding:.56em 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.u2__obj{display:block;flex:1 0 auto;width:100%;aspect-ratio:1/.6}
+.u2__go{position:absolute;left:22px;bottom:22px;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.24);background:rgba(8,8,20,.5);transition:background-color .3s,color .3s,border-color .3s}
+.u2__go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.u2__p:hover .u2__go,.u2__p:focus-visible .u2__go{background:#fff;border-color:#fff;color:#05040c}
+
+/* s 3D: nápisy kreslí částice (skutečný text zůstává pro čtečky a hledání), obsah se objevuje podle animace */
+.js .u2:not(.is-plain) :is(.u2__mark span,.u2__name){color:transparent;user-select:none}
+.u2 :is(.u2__lead,.u2__cta){transition:opacity .9s,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.js .u2:not(.is-plain):not(.is-lead) :is(.u2__lead,.u2__cta){opacity:0;transform:translateY(12px)}
+.js .u2:not(.is-plain):not(.is-lead) .u2__cta{pointer-events:none}
+.u2__p :is(li,.u2__go){transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1),background-color .3s,color .3s,border-color .3s}
+.u2__p li:nth-child(2){transition-delay:.07s}.u2__p li:nth-child(3){transition-delay:.14s}.u2__p li:nth-child(4){transition-delay:.21s}.u2__p li:nth-child(5){transition-delay:.28s}
+.js .u2:not(.is-plain) .u2__col:not(.is-on) .u2__p{pointer-events:none}
+.js .u2:not(.is-plain) .u2__col:not(.is-on) :is(li,.u2__go){opacity:0;transform:translateY(10px)}
+.u2.is-still *{transition:none!important}
+
+/* bez 3D: obyčejné panely a nápis */
+.u2.is-plain canvas,.no-js .u2 canvas{display:none}
+:is(.u2.is-plain,.no-js .u2) .u2__p{background:linear-gradient(180deg,#0b0c1a,#0d0b1f 60%,color-mix(in srgb,var(--c) 22%,#0b0a1c));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#fff 0%)}
+:is(.u2.is-plain,.no-js .u2) .u2__cube{background:linear-gradient(135deg,var(--c1),var(--c2) 40%,var(--c3) 70%,var(--c4));transform:scale(.55) rotate(45deg);cursor:default}
+:is(.u2.is-plain,.no-js .u2) .u2__obj{aspect-ratio:auto;min-height:60px}
+
+@media (max-width:900px){
+  .hero__card.u2{padding:18px 10px 16px}
+  .u2__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;row-gap:14px;margin-top:16px}
+  .u2__lead{padding:0 8px;margin-top:2px}
+  .u2__cta{order:3;margin-top:16px}
+  .u2__cta .btn{width:100%;max-width:420px;height:54px}
+  .u2__name{padding-bottom:10px;font-size:clamp(22px,4.4vw,32px)}
+  .u2__p{padding:10px 13px 14px;border-radius:18px}
+  .u2__p ul{font-size:clamp(14px,2.2vw,17px)}
+  .u2__p li{padding:.5em 0}
+  .u2__obj{aspect-ratio:1/.66}
+  .u2__go{left:12px;bottom:12px;width:36px;height:36px;border-radius:11px}
+  .u2__go svg{width:17px;height:17px}
+}
+@media (prefers-reduced-motion:reduce){.u2 *{transition:none!important}}
